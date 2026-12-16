@@ -49,8 +49,8 @@ h1 em { color: var(--mint); font-style: normal; }
 .hero-art { position: absolute; top: 0; right: 3%; width: 38%; height: 100%; }
 .ship { position: absolute; top: 34%; left: 36%; z-index: 1; font-size: clamp(68px, 10vw, 115px); filter: drop-shadow(0 13px 20px rgba(0,0,0,.4)); transform: rotate(-12deg); animation: float 4s ease-in-out infinite; }
 .planet { position: absolute; display: block; border-radius: 50%; }
-.planet-one { width: 175px; height: 175px; top: 24%; right: 6%; background: radial-gradient(circle at 34% 30%, #9de7da, #438c9c 45%, #254e70 72%); box-shadow: 0 0 60px rgba(101,206,196,.2); }
-.planet-two { width: 35px; height: 35px; top: 13%; left: 13%; background: radial-gradient(circle at 30% 30%, #f8d69c, #be806b); }
+.planet-one { width: 175px; height: 175px; top: 24%; right: 6%; background: radial-gradient(circle at 50% 50%, #8a1f3a 0 22%, transparent 23%), radial-gradient(circle at 34% 30%, #ff7a92, #d8344f 48%, #8a1f3a 80%); box-shadow: 0 0 60px rgba(216,52,79,.3); }
+.planet-two { width: 35px; height: 35px; top: 13%; left: 13%; background: radial-gradient(circle at 30% 30%, #ffffff, #bcd7ff); }
 .orbit { position: absolute; width: 255px; height: 95px; top: 32%; right: -4%; border: 1px solid rgba(134,216,224,.55); border-radius: 50%; transform: rotate(-28deg); }
 @keyframes float { 50% { transform: translateY(-9px) rotate(-8deg); } }
 .mission-picker { margin-bottom: 20px; }

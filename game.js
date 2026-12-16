@@ -11,7 +11,7 @@
     leukemia: {
       title: "Blood Cell Rescue",
       subtitle: "The Bone Marrow Belt",
-      icon: "🩸",
+      icon: "💧",
       color: "#84d9ff",
       bg: ["#2b0d1c", "#4a1426"],
       person: "In this made-up story, 9-year-old Alex has been feeling tired. Alex’s care team runs tests and studies some immature white blood cells.",
