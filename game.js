@@ -13,6 +13,7 @@
       subtitle: "The Bone Marrow Belt",
       icon: "🩸",
       color: "#84d9ff",
+      bg: ["#2b0d1c", "#4a1426"],
       person: "In this made-up story, 9-year-old Alex has been feeling tired. Alex’s care team runs tests and studies some immature white blood cells.",
       fact: "Some leukemias begin in blood-forming cells in the bone marrow. Acute lymphoblastic leukemia (ALL) involves too many immature cells called lymphoblasts.",
       question: "Which cell type is linked to ALL?",
@@ -27,6 +28,7 @@
       subtitle: "The Sunbeam System",
       icon: "🌈",
       color: "#ffd273",
+      bg: ["#3a2214", "#6a3e22"],
       person: "In this made-up story, a science team studies a skin sample in a lab. The team uses special tests to learn which cells are involved.",
       fact: "Melanoma starts in melanocytes—the cells that make melanin, the pigment that gives skin, hair, and eyes some of their color.",
       question: "Which cells make the pigment melanin?",
@@ -41,6 +43,7 @@
       subtitle: "The Comet-Bone Cluster",
       icon: "🦴",
       color: "#ff9fbd",
+      bg: ["#14233a", "#2c3e56"],
       person: "In this made-up story, a lab team studies a bone tissue sample from a teenager. The team checks the cells with specialist tests.",
       fact: "Osteosarcoma is a type of bone cancer. It begins in cells that make bone tissue and is often diagnosed in children and teens.",
       question: "Which cells make bone tissue?",
@@ -164,7 +167,7 @@
           `<button class="answer" type="button" data-answer="${index}">${option}</button>`).join("")}</div>
         <p class="quiz-feedback" id="quiz-feedback" aria-live="polite">Choose an answer to unlock your flight.</p>
       </div>
-      <div class="center-row"><button class="btn" id="launch" type="button" disabled>🚀 Launch shuttle</button></div>
+      <div class="center-row"><button class="btn" id="launch" type="button" disabled>💉 Begin the journey</button><button class="btn secondary" id="skip-journey" type="button" disabled>Skip to tagging</button></div>
     `;
     let answeredCorrectly = false;
     stage.querySelectorAll(".answer").forEach((button) => {
@@ -176,19 +179,542 @@
           $("#quiz-feedback").textContent = "That’s it, cadet! You matched the science clue.";
           answeredCorrectly = true;
           $("#launch").disabled = false;
+          $("#skip-journey").disabled = false;
           beep(660);
         } else {
           button.classList.add("wrong");
           $("#quiz-feedback").textContent = "Not quite. Read the science fact above and try again!";
           answeredCorrectly = false;
           $("#launch").disabled = true;
+          $("#skip-journey").disabled = true;
           beep(230, 0.16);
         }
       });
     });
     $("#launch").addEventListener("click", () => {
+      if (answeredCorrectly) startJourney();
+    });
+    $("#skip-journey").addEventListener("click", () => {
       if (answeredCorrectly) startFlight();
     });
+  }
+
+  // ---------- Story journey: IV injection -> blood vessels -> destination ----------
+  function makeRoute(o) {
+    return [
+      { kind: "iv", place: o.site, title: "Chapter 1 · The IV Needle", say: o.ivSay, act: "🔬 SHRINK!",
+        hint: "Press SHRINK (or Space) to join the blood." },
+      { kind: "vein", place: "Vein", title: "Chapter 2 · The Vein Highway",
+        say: `Whoosh! ${o.veinSay} Grab 5 oxygen bubbles (O₂) as they float by.`, need: 5, act: "🫧 GRAB O₂",
+        hint: "Click the floating O₂ bubbles — or press Space to grab the nearest one." },
+      { kind: "heart", place: "Heart", title: "Chapter 3 · The Heart Pump",
+        say: "Welcome to the heart! This strong muscle squeezes about once every second to push blood around the whole body (after a quick stop at the lungs to pick up oxygen). Tap when the glowing ring reaches the heart — 3 times!",
+        act: "💓 TAP THE BEAT", hint: "Click, press Space, or use the button when the ring touches the heart." },
+      { kind: "branch", place: "Arteries", title: "Chapter 4 · The Road Map", say: o.branchSay,
+        options: o.options, correct: o.correct, hint: "Choose a road with the buttons below." },
+      { kind: "dest", place: o.destPlace, title: `Chapter 5 · ${o.destTitle}`, say: o.destSay, dest: o.dest,
+        landmarks: o.landmarks, act: "🔍 SCAN", hint: "Click each glowing spot — or press Space — to scan 3 landmarks." }
+    ];
+  }
+
+  const routes = {
+    leukemia: makeRoute({
+      site: "Hand",
+      ivSay: "In our made-up story, medicine can travel through an IV — a thin tube placed in a vein in the hand. Your shuttle is about to shrink to the size of a blood cell and ride along. Press SHRINK!",
+      veinSay: "Veins are soft tubes that carry blood back toward the heart. Those red discs are red blood cells, carrying oxygen.",
+      branchSay: "Strong tubes called arteries carry blood from the heart to every part of the body. Remember: blood cells are made in the soft middle of some bones, called bone marrow. Which road leads there?",
+      options: ["Skin layer", "Bone marrow", "Lungs"], correct: 1,
+      destPlace: "Bone marrow", destTitle: "The Marrow Factory", dest: "marrow",
+      destSay: "You made it! Bone marrow is a blood-cell factory. Scan the 3 glowing spots to learn what lives here.",
+      landmarks: [
+        { x: 250, y: 170, icon: "🌱", name: "Blood stem cell", fact: "Blood stem cells grow into red cells, white cells, and platelets." },
+        { x: 560, y: 330, icon: "🔴", name: "Red blood cell", fact: "Red blood cells carry oxygen all around the body." },
+        { x: 760, y: 190, icon: "🛡️", name: "Young white cell", fact: "White cells help fight germs. In ALL, too many immature cells called lymphoblasts crowd the marrow. Next: tag the L symbols!" }
+      ]
+    }),
+    melanoma: makeRoute({
+      site: "Forearm",
+      ivSay: "In our made-up story, your shuttle joins fluid from an IV in the forearm. A pretend ‘shrink ray’ makes it small enough to ride inside the blood. Press SHRINK!",
+      veinSay: "Veins carry blood back toward the heart, and the red blood cells inside carry oxygen to every part of you.",
+      branchSay: "Blood reaches every part of the body — even the skin, your body’s largest organ. Melanocytes live in the skin. Which road leads there?",
+      options: ["Skin layer", "Bone marrow", "Lungs"], correct: 0,
+      destPlace: "Skin", destTitle: "The Sunbeam Skin Layers", dest: "skin",
+      destSay: "You’ve reached the skin! Scan the 3 glowing spots to learn how skin gets its color.",
+      landmarks: [
+        { x: 300, y: 70, icon: "🖐️", name: "Epidermis", fact: "The epidermis is the outer layer of skin. It protects your body." },
+        { x: 520, y: 215, icon: "🎨", name: "Melanocyte", fact: "Melanocytes are tiny pigment makers. Melanoma starts in these cells." },
+        { x: 740, y: 330, icon: "🌰", name: "Melanin", fact: "Melanin is the pigment that gives skin its color and helps shield skin from the sun. Next: tag the M symbols!" }
+      ]
+    }),
+    osteosarcoma: makeRoute({
+      site: "Elbow crease",
+      ivSay: "In our made-up story, an IV goes into a vein at the bend of the arm. Your shuttle shrinks down to join the flow of blood. Press SHRINK!",
+      veinSay: "Veins carry blood back toward the heart. The blood also brings food and oxygen to the cells that build bones.",
+      branchSay: "Bones are alive! They have blood vessels and cells that build and repair them. Which road leads to the bone?",
+      options: ["Skin layer", "Bone", "Lungs"], correct: 1,
+      destPlace: "Bone", destTitle: "The Bone Builder Workshop", dest: "bone",
+      destSay: "You’ve arrived inside a bone! Scan the 3 glowing spots to see how bone is built.",
+      landmarks: [
+        { x: 260, y: 310, icon: "🏗️", name: "Bone matrix", fact: "Bone is a hard frame made of minerals and tough fibers." },
+        { x: 520, y: 170, icon: "🔨", name: "Bone-forming cell", fact: "These cells build new bone tissue. Osteosarcoma begins in cells that make bone." },
+        { x: 750, y: 340, icon: "📏", name: "Growth area", fact: "Kids’ and teens’ bones are growing longer, so lots of bone building happens. Next: tag the B symbols!" }
+      ]
+    })
+  };
+
+  function startJourney() {
+    stopFlight();
+    const mission = activeMission;
+    const missionId = Object.keys(missions).find((key) => missions[key] === mission);
+    const route = routes[missionId];
+    const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const motion = reduced ? 0.35 : 1;
+
+    stage.className = "stage flight journey";
+    stage.innerHTML = `
+      <ol class="body-map" aria-label="Journey progress">${route.map((c) => `<li>${c.place}</li>`).join("")}</ol>
+      <div class="journey-title" id="j-title"></div>
+      <canvas class="game-canvas" id="journey-canvas" width="960" height="500" tabindex="0" role="img" aria-label="Story scene inside the body. Follow the narration below the picture."></canvas>
+      <p class="narrator" id="j-say" aria-live="polite"></p>
+      <div class="j-choices" id="j-choices"></div>
+      <div class="flight-controls"><span id="j-hint"></span>
+        <div class="center-row"><button class="btn secondary" id="j-skip" type="button">Skip journey</button><button class="btn" id="j-act" type="button"></button><button class="btn" id="j-next" type="button" disabled></button></div></div>
+    `;
+    const canvas = $("#journey-canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) { startFlight(); return; }
+    const W = 960;
+    const H = 500;
+    const aim = { x: 480, y: 250 };
+    const rbcs = Array.from({ length: 34 }, () => ({ x: Math.random() * W, u: Math.random(), r: 9 + Math.random() * 7, s: 0.6 + Math.random() * 0.8, ph: Math.random() * 6.28 }));
+    let alive = true;
+    let frame = 0;
+    let last = 0;
+    let index = 0;
+    let chapter = null;
+    let cs = null;
+
+    const say = (text) => { $("#j-say").textContent = text; };
+    const hint = (text) => { $("#j-hint").textContent = text; };
+
+    function enter(i) {
+      index = i;
+      chapter = route[i];
+      cs = { t: 0, done: false, count: 0, shrink: 0, shrinking: false, bubbles: [], spawn: 0.3, lastBeat: -1, pulse: 0, chosen: -1, travel: 0, scanned: [], deco: [], fade: 1 };
+      if (chapter.kind === "dest") {
+        for (let k = 0; k < 34; k += 1) cs.deco.push({ x: Math.random() * W, y: Math.random() * H, r: 6 + Math.random() * 26, a: Math.random() });
+      }
+      stage.querySelectorAll(".body-map li").forEach((li, n) => {
+        li.classList.toggle("on", n === i);
+        li.classList.toggle("past", n < i);
+        if (n === i) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      });
+      $("#j-title").textContent = chapter.title;
+      say(chapter.say);
+      hint(chapter.hint);
+      const actButton = $("#j-act");
+      actButton.hidden = chapter.kind === "branch";
+      actButton.textContent = chapter.act || "";
+      const next = $("#j-next");
+      next.disabled = true;
+      next.textContent = i === route.length - 1 ? "🚀 Begin tagging mission" : "Next chapter ▶";
+      const choices = $("#j-choices");
+      if (chapter.kind === "branch") {
+        choices.innerHTML = chapter.options.map((option, n) => `<button class="answer" type="button" data-i="${n}">🛣️ ${option}</button>`).join("");
+        choices.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
+          if (cs.chosen >= 0) return;
+          const n = Number(button.dataset.i);
+          if (n === chapter.correct) {
+            cs.chosen = n;
+            button.classList.add("correct");
+            hint("Great choice! Hold on…");
+            beep(660);
+          } else {
+            button.classList.add("wrong");
+            hint("Not that road — read the clue again and try another!");
+            beep(230, 0.16);
+          }
+        }));
+      } else {
+        choices.innerHTML = "";
+      }
+    }
+
+    function finish() {
+      if (cs.done) return;
+      cs.done = true;
+      $("#j-next").disabled = false;
+      hint("Chapter complete! Press Next.");
+      beep(780, 0.18);
+    }
+
+    function act(lenient) {
+      if (cs.done) return;
+      const kind = chapter.kind;
+      if (kind === "iv") {
+        if (!cs.shrinking) { cs.shrinking = true; hint("Shrinking…"); beep(500, 0.25); }
+      } else if (kind === "vein") {
+        let best = -1;
+        let bestDistance = lenient ? Infinity : 44;
+        cs.bubbles.forEach((b, n) => {
+          const d = Math.hypot(b.x - aim.x, (b.cy === undefined ? b.y : b.cy) - aim.y);
+          if (d < bestDistance) { bestDistance = d; best = n; }
+        });
+        if (best < 0) { beep(180, 0.06); return; }
+        cs.bubbles.splice(best, 1);
+        cs.count += 1;
+        hint(`🫧 ${cs.count}/${chapter.need} oxygen bubbles`);
+        beep(500 + cs.count * 60, 0.1);
+        if (cs.count >= chapter.need) finish();
+      } else if (kind === "heart") {
+        const p = (cs.t % 1.2) / 1.2;
+        const beat = Math.round(cs.t / 1.2);
+        if ((p > 0.8 || p < 0.12) && beat !== cs.lastBeat) {
+          cs.lastBeat = beat;
+          cs.count += 1;
+          cs.pulse = 1;
+          hint(`💓 ${cs.count}/3 beats`);
+          beep(300 + cs.count * 90, 0.14);
+          if (cs.count >= 3) finish();
+        } else if (beat !== cs.lastBeat) {
+          hint("Almost! Tap when the ring touches the heart.");
+          beep(180, 0.06);
+        }
+      } else if (kind === "dest") {
+        let best = -1;
+        let bestDistance = Infinity;
+        chapter.landmarks.forEach((l, n) => {
+          if (cs.scanned.includes(n)) return;
+          const d = Math.hypot(l.x - aim.x, l.y - aim.y);
+          if (d < bestDistance) { bestDistance = d; best = n; }
+        });
+        if (best < 0) return;
+        if (!lenient && bestDistance > 60) { hint("Move closer to a glowing spot and try again."); return; }
+        cs.scanned.push(best);
+        const l = chapter.landmarks[best];
+        say(`${l.icon} ${l.name}: ${l.fact}`);
+        hint(`🔍 ${cs.scanned.length}/3 scanned`);
+        beep(560 + cs.scanned.length * 70, 0.14);
+        if (cs.scanned.length >= 3) finish();
+      }
+    }
+
+    // ----- drawing helpers -----
+    function paintBackground(c1, c2) {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    function wavyBand(yEdge, fromTop, color, time, amp) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, fromTop ? 0 : H);
+      for (let x = 0; x <= W; x += 20) ctx.lineTo(x, yEdge + Math.sin(x / 70 + time / 900) * amp);
+      ctx.lineTo(W, fromTop ? 0 : H);
+      ctx.closePath();
+      ctx.fill();
+    }
+    function drawRbc(x, y, r) {
+      ctx.fillStyle = "#d83a4f";
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * 1.15, r * 0.9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#a82338";
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * 0.5, r * 0.38, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    function flow(dt, time, y1, y2, speed) {
+      rbcs.forEach((c) => {
+        c.x += speed * c.s * dt * motion;
+        if (c.x > W + 30) c.x = -30;
+        drawRbc(c.x, y1 + c.u * (y2 - y1) + Math.sin(time / 600 + c.ph) * 6, c.r);
+      });
+    }
+    function drawShuttleAt(x, y, scale, time) {
+      ctx.save();
+      ctx.translate(x, y + Math.sin(time / 280) * 3 * motion);
+      ctx.fillStyle = "rgba(120,240,194,.5)";
+      ctx.beginPath();
+      ctx.moveTo(-8 * scale, 8 * scale);
+      ctx.lineTo(0, 34 * scale + Math.sin(time / 70) * 3 * scale * motion);
+      ctx.lineTo(8 * scale, 8 * scale);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = `${Math.max(8, Math.round(42 * scale))}px "Segoe UI Emoji", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🚀", 0, 0);
+      ctx.restore();
+    }
+    function label(text, x, y, color = "#f4fbff", size = 15) {
+      ctx.font = `700 ${size}px "Segoe UI", Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(0,0,0,.45)";
+      ctx.fillText(text, x + 1, y + 1);
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+    }
+    function heartPath(cx, cy, s) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + s * 0.9);
+      ctx.bezierCurveTo(cx - s * 1.6, cy - s * 0.1, cx - s * 0.9, cy - s * 1.3, cx, cy - s * 0.45);
+      ctx.bezierCurveTo(cx + s * 0.9, cy - s * 1.3, cx + s * 1.6, cy - s * 0.1, cx, cy + s * 0.9);
+      ctx.closePath();
+    }
+    const bezier = (p0, p1, p2, p3, u) => {
+      const v = 1 - u;
+      return v * v * v * p0 + 3 * v * v * u * p1 + 3 * v * u * u * p2 + u * u * u * p3;
+    };
+    const branchY = [80, 250, 420];
+
+    // ----- scenes -----
+    function sceneIv(time, dt) {
+      paintBackground("#2a0a14", "#4a1020");
+      wavyBand(172, true, "#b8445f", time, 5);
+      ctx.fillStyle = "#e8b48f";
+      ctx.fillRect(0, 0, W, 120);
+      wavyBand(410, false, "#8a2440", time, 6);
+      flow(dt, time, 200, 390, 70);
+      label(`${chapter.place} · skin`, 440, 30, "#6b3b24");
+      // needle
+      ctx.strokeStyle = "#cfd8dc";
+      ctx.lineWidth = 9;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(70, 20);
+      ctx.lineTo(320, 255);
+      ctx.stroke();
+      ctx.strokeStyle = "#78f0c2";
+      ctx.lineWidth = 15;
+      ctx.beginPath();
+      ctx.moveTo(52, 4);
+      ctx.lineTo(80, 30);
+      ctx.stroke();
+      ctx.lineCap = "butt";
+      label("IV needle & tube", 150, 150, "#d8f6ff", 13);
+      const p = cs.shrink;
+      const ease = p * p * (3 - 2 * p);
+      drawShuttleAt(560 + (320 - 560) * ease, 80 + (270 - 80) * ease, 1.5 - 1.1 * ease, time);
+      if (!cs.shrinking) label("Normal size!", 560, 140, "#fff6d6", 13);
+      if (p >= 1) label("Tiny and ready!", 480, 450, "#78f0c2", 16);
+    }
+    function sceneVein(time, dt) {
+      paintBackground("#2a0a14", "#4a1020");
+      wavyBand(120, true, "#8a2440", time, 7);
+      wavyBand(400, false, "#8a2440", time, 7);
+      flow(dt, time, 150, 370, 170);
+      cs.spawn -= dt;
+      if (cs.spawn <= 0 && cs.bubbles.length < 4) {
+        cs.spawn = 1.1;
+        cs.bubbles.push({ x: -20, y: 160 + Math.random() * 190, ph: Math.random() * 6.28 });
+      }
+      for (let n = cs.bubbles.length - 1; n >= 0; n -= 1) {
+        const b = cs.bubbles[n];
+        b.x += 75 * dt * Math.max(motion, 0.6);
+        if (b.x > W + 30) cs.bubbles.splice(n, 1);
+      }
+      cs.bubbles.forEach((b) => {
+        const y = b.y + Math.sin(time / 400 + b.ph) * 8 * motion;
+        b.cy = y;
+        ctx.save();
+        ctx.shadowColor = "#9be8ff";
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = "rgba(155,232,255,.28)";
+        ctx.strokeStyle = "#9be8ff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(b.x, y, 21, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        label("O₂", b.x, y, "#e8fbff", 14);
+      });
+      drawShuttleAt(150, 255, 0.5, time);
+      label("Vein — blood flows toward the heart ➜", 480, 455, "#ffd8df", 14);
+    }
+    function sceneHeart(time, dt) {
+      paintBackground("#3a0c1a", "#1d050d");
+      flow(dt, time, 30, 470, 40);
+      const p = (cs.t % 1.2) / 1.2;
+      const beat = p < 0.12 ? 1 + 0.1 * (1 - p / 0.12) : 1;
+      cs.pulse = Math.max(0, cs.pulse - dt * 3);
+      ctx.save();
+      ctx.shadowColor = "#ff5b7a";
+      ctx.shadowBlur = 30 + cs.pulse * 30;
+      heartPath(480, 255, 110 * (beat + cs.pulse * 0.06));
+      ctx.fillStyle = "#b8213f";
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = "rgba(255,200,210,.35)";
+      ctx.lineWidth = 3;
+      heartPath(480, 255, 110 * beat);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(480, 175);
+      ctx.lineTo(480, 330);
+      ctx.moveTo(400, 250);
+      ctx.lineTo(560, 250);
+      ctx.stroke();
+      const radius = 130 + (1 - p) * 130;
+      ctx.strokeStyle = (p > 0.8 || p < 0.12) ? "#78f0c2" : "rgba(255,255,255,.6)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(480, 255, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      drawShuttleAt(480, 250, 0.45, time);
+      label(`Heart · beats ${cs.count}/3`, 480, 460, "#ffd8df", 15);
+    }
+    function sceneBranch(time, dt) {
+      paintBackground("#2a0a14", "#3c0e1d");
+      const strokeTubes = (width, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 250);
+        ctx.lineTo(330, 250);
+        branchY.forEach((y) => {
+          ctx.moveTo(330, 250);
+          ctx.bezierCurveTo(520, 250, 580, y, 960, y);
+        });
+        ctx.stroke();
+      };
+      strokeTubes(84, "#8a2440");
+      strokeTubes(66, "#3a0c1a");
+      if (cs.chosen >= 0) {
+        ctx.strokeStyle = "rgba(120,240,194,.5)";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(330, 250);
+        ctx.bezierCurveTo(520, 250, 580, branchY[cs.chosen], 960, branchY[cs.chosen]);
+        ctx.stroke();
+      }
+      ctx.lineCap = "butt";
+      for (let k = 0; k < 6; k += 1) {
+        const u = ((time / 2600) * motion + k / 6) % 1;
+        drawRbc(u * 330, 250 + Math.sin(k + time / 500) * 14, 9);
+        branchY.forEach((y, n) => {
+          drawRbc(bezier(330, 520, 580, 960, u), bezier(250, 250, y, y, u), 8);
+        });
+      }
+      chapter.options.forEach((option, n) => label(option, 830, branchY[n] - 50, "#fff6d6", 15));
+      let sx = 190;
+      let sy = 250;
+      if (cs.chosen >= 0) {
+        cs.travel += dt / 1.8;
+        if (cs.travel >= 1) { cs.travel = 1; finish(); }
+        if (cs.travel < 0.3) {
+          sx = 190 + (330 - 190) * (cs.travel / 0.3);
+        } else {
+          const u = (cs.travel - 0.3) / 0.7;
+          sx = bezier(330, 520, 580, 960, u);
+          sy = bezier(250, 250, branchY[cs.chosen], branchY[cs.chosen], u);
+        }
+      }
+      drawShuttleAt(sx, sy, 0.5, time);
+      label("Arteries — roads from the heart to the whole body", 330, 470, "#ffd8df", 14);
+    }
+    function sceneDest(time, dt) {
+      const kind = chapter.dest;
+      if (kind === "marrow") {
+        paintBackground("#3a1530", "#1f0b1b");
+        cs.deco.forEach((d) => { ctx.strokeStyle = `rgba(231,185,201,${0.1 + d.a * 0.14})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(d.x, d.y, d.r * 1.6, 0, Math.PI * 2); ctx.stroke(); });
+        flow(dt, time, 40, 460, 25);
+        label("Inside the bone marrow", 160, 28, "#f3d3df", 14);
+      } else if (kind === "skin") {
+        paintBackground("#b8546a", "#7a2e44");
+        ctx.fillStyle = "#e7b48f"; ctx.fillRect(0, 0, W, 120);
+        ctx.fillStyle = "#c98a63"; ctx.fillRect(0, 120, W, 40);
+        cs.deco.forEach((d) => { ctx.fillStyle = `rgba(90,50,30,${0.15 + d.a * 0.25})`; ctx.beginPath(); ctx.arc(d.x, 130 + (d.y % 30), 2 + d.a * 3, 0, Math.PI * 2); ctx.fill(); });
+        flow(dt, time, 250, 470, 20);
+        label("Epidermis (outer layer)", 130, 100, "#6b3b24", 13);
+        label("Dermis (deeper layer)", 130, 200, "#ffe3ea", 13);
+        ctx.font = "34px 'Segoe UI Emoji', sans-serif"; ctx.textAlign = "center"; ctx.fillText("☀️", 880, 40);
+      } else {
+        paintBackground("#172336", "#0f1824");
+        [60, 105, 150, 195, 240].forEach((r, n) => { ctx.strokeStyle = `rgba(217,207,180,${0.28 - n * 0.04})`; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(480, 250, r, 0, Math.PI * 2); ctx.stroke(); });
+        cs.deco.forEach((d) => { ctx.fillStyle = `rgba(217,207,180,${0.08 + d.a * 0.12})`; ctx.beginPath(); ctx.arc(d.x, d.y, 2 + d.a * 4, 0, Math.PI * 2); ctx.fill(); });
+        flow(dt, time, 215, 285, 15);
+        label("Inside a growing bone", 150, 28, "#e9e0c8", 14);
+      }
+      chapter.landmarks.forEach((l, n) => {
+        const done = cs.scanned.includes(n);
+        const pulse = 1 + Math.sin(time / 300 + n) * 0.1 * motion;
+        ctx.save();
+        ctx.shadowColor = done ? "#78f0c2" : "#ffd273";
+        ctx.shadowBlur = 20;
+        ctx.fillStyle = done ? "rgba(120,240,194,.2)" : "rgba(255,210,115,.18)";
+        ctx.strokeStyle = done ? "#78f0c2" : "#ffd273";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(l.x, l.y, 34 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        ctx.font = "30px 'Segoe UI Emoji', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(l.icon, l.x, l.y + 2);
+        if (done) label(`✔ ${l.name}`, l.x, l.y + 56, "#c9ffe9", 13);
+      });
+      drawShuttleAt(90, 440, 0.5, time);
+    }
+
+    function draw(time, dt) {
+      cs.t += dt;
+      if (chapter.kind === "iv" && cs.shrinking && !cs.done) {
+        cs.shrink = Math.min(1, cs.shrink + dt / 1.8);
+        if (cs.shrink >= 1) finish();
+      }
+      if (chapter.kind === "heart" && cs.t > 22) finish();
+      ({ iv: sceneIv, vein: sceneVein, heart: sceneHeart, branch: sceneBranch, dest: sceneDest })[chapter.kind](time, dt);
+      if (cs.fade > 0) {
+        cs.fade = Math.max(0, cs.fade - dt * 1.6);
+        ctx.fillStyle = `rgba(9,21,34,${cs.fade})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function tick(time) {
+      if (!alive) return;
+      const dt = last ? Math.min((time - last) / 1000, 0.05) : 0;
+      last = time;
+      draw(time, dt);
+      frame = requestAnimationFrame(tick);
+    }
+
+    function setAim(event) {
+      const rect = canvas.getBoundingClientRect();
+      aim.x = clamp((event.clientX - rect.left) * W / rect.width, 0, W);
+      aim.y = clamp((event.clientY - rect.top) * H / rect.height, 0, H);
+    }
+    const pointerDown = (event) => { setAim(event); act(false); };
+    const keyDown = (event) => {
+      if (event.code === "Space" && !(event.target instanceof HTMLButtonElement)) {
+        event.preventDefault();
+        act(true);
+      }
+    };
+    canvas.addEventListener("pointermove", setAim);
+    canvas.addEventListener("pointerdown", pointerDown);
+    window.addEventListener("keydown", keyDown);
+    cleanupFlight = () => {
+      alive = false;
+      cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", keyDown);
+    };
+    $("#j-act").addEventListener("click", () => act(true));
+    $("#j-skip").addEventListener("click", startFlight);
+    $("#j-next").addEventListener("click", () => {
+      if (index === route.length - 1) startFlight();
+      else enter(index + 1);
+    });
+    enter(0);
+    frame = requestAnimationFrame(tick);
   }
 
   function startFlight() {
@@ -309,8 +835,8 @@
     function draw(time, delta) {
       context.clearRect(0, 0, canvasWidth, canvasHeight);
       const background = context.createLinearGradient(0, 0, 0, canvasHeight);
-      background.addColorStop(0, "#091522");
-      background.addColorStop(1, "#0e2430");
+      background.addColorStop(0, mission.bg[0]);
+      background.addColorStop(1, mission.bg[1]);
       context.fillStyle = background;
       context.fillRect(0, 0, canvasWidth, canvasHeight);
 
