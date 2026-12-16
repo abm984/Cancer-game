@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091522">
+  <meta name="description" content="Join a kid-friendly space mission to learn how scientists study cancer cells.">
+  <title>Cell Shuttle — Science Rescue Mission</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <a class="brand" href="#" aria-label="Cell Shuttle home"><span class="brand-mark">✦</span> CELL SHUTTLE</a>
+    <div class="player">
+      <span class="pill" id="lvl">CADET 1</span>
+      <div class="xp-wrap"><span class="xp-label">MISSION XP</span><div class="xpbar"><i id="xp"></i></div></div>
+      <span class="pill" id="score">⭐ 0</span>
+      <button class="mute" id="mute" type="button" aria-label="Turn sound off" title="Toggle sound">🔊</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="live-dot"></span> SCIENCE RESCUE MISSION · AGES 7–12</p>
+      <h1>Ready, cadet?<br><em>Let’s explore cells.</em></h1>
+      <p class="hero-text">Pilot your shuttle, crack a science clue, and tag the matching cell symbols for the lab.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <span class="planet planet-one"></span><span class="planet planet-two"></span>
+      <span class="ship">🚀</span><span class="orbit"></span>
+    </div>
+  </section>
+
+  <section class="mission-picker" aria-labelledby="mission-heading">
+    <div class="section-heading">
+      <div><p class="eyebrow">CHOOSE YOUR FLIGHT PLAN</p><h2 id="mission-heading">Three science missions</h2></div>
+      <span class="saved-note">Your badges save on this device</span>
+    </div>
+    <div class="menu" id="menu"></div>
+  </section>
+
+  <section class="game-panel" id="game-panel" aria-live="polite">
+    <div class="stage" id="stage">
+      <span class="welcome-icon" aria-hidden="true">🛰️</span>
+      <p class="eyebrow">FLIGHT DECK READY</p>
+      <h2>Choose a mission to begin</h2>
+      <p>Every mission starts with a quick science question. Then use your shuttle’s scanner beam to tag matching cell symbols.</p>
+      <div class="welcome-badges"><span>🧠 Learn a science fact</span><span>🎯 Aim and tag</span><span>🏅 Earn a badge</span></div>
+    </div>
+  </section>
+
+  <footer class="safety">
+    <span aria-hidden="true">🔬</span>
+    <p><b>Science note:</b> These fictional stories and colorful cell symbols are simplified for learning. Real cells do not look like the game symbols. Doctors use careful tests and specialist teams to diagnose cancer—this game cannot diagnose anyone.</p>
+  </footer>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
